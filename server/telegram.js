@@ -1,7 +1,7 @@
 const TelegramBot = require('node-telegram-bot-api');
 const mysql = require('mysql');
 const nodeCron = require("node-cron");
-const request = require('requestify');
+const axios = require('axios');
 
 const bot = new TelegramBot("", {
     polling: {
@@ -66,8 +66,8 @@ bot.on('message', async msg => {
 
 nodeCron.schedule('0 13 * * *', async () => {
     setTimeout(async () => {
-        request.post('https://mortalsoft.online/createPromoTG').then(function(response) {
-            const res = response.getBody();
+        axios.post('https://mortalsoft.online/createPromoTG').then(function(response) {
+            const res = response.data;
             return bot.sendMessage("@demosoyou", `
 💰 Промокод 10₽/250акт — ${res.promoSum}
         
@@ -93,8 +93,8 @@ nodeCron.schedule('0 13 * * *', async () => {
 
 nodeCron.schedule('0 18 * * *', async () => {
     setTimeout(async () => {
-        request.post('https://mortalsoft.online/createPromoTG').then(function(response) {
-            const res = response.getBody();
+        axios.post('https://mortalsoft.online/createPromoTG').then(function(response) {
+            const res = response.data;
             return bot.sendMessage("@demosoyou", `
 💰 Промокод 10₽/250акт — ${res.promoSum}
         
@@ -120,8 +120,8 @@ nodeCron.schedule('0 18 * * *', async () => {
 
 nodeCron.schedule('0 21 * * *', async () => {
     setTimeout(async () => {
-        request.post('https://mortalsoft.online/createPromoTG').then(function(response) {
-            const res = response.getBody();
+        axios.post('https://mortalsoft.online/createPromoTG').then(function(response) {
+            const res = response.data;
             return bot.sendMessage("@demosoyou", `
 💰 Промокод 10₽/250акт — ${res.promoSum}
         
@@ -156,7 +156,7 @@ function makeIdentify(length) {
 }
 
 async function sendCodes(type, name, amount, limit, wager, need_deposit) {
-    request.post('https://mortalsoft.online/createPromoTG').then(function(response) {
+    axios.post('https://mortalsoft.online/createPromoTG').then(function(response) {
         return bot.sendMessage("@demosoyou", `
         💰 Промокод 10₽/250акт —
         

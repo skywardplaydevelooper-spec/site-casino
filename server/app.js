@@ -3,13 +3,7 @@ fs = require("fs");
 var Redis = require('ioredis');
 var redis = new Redis();
 var RandomOrg = require('random-org');
-// const curl = new (require( 'curl-request' ))();
-
-const { curly } = require('node-libcurl')
-
-var request = require('request');
-
-var requestify = require('requestify');
+var axios = require('axios');
 domain = 'https://mortalsoft.online';
 
 var crypto = require('crypto'); 
@@ -303,18 +297,16 @@ redis.on('pmessage', function(pattern, channel, message) {
 
 function x100_bot() {
     console.log(domain)
-    requestify.request(domain+'/x100bot', {
-      method: 'GET'
-  })
+    axios.get(domain+'/x100bot')
     .then(function(response) {
-        console.log('responsebody', response.body);
-        console.log('response headers',response.getHeaders());
-        console.log('responseheader Accept', response.getHeader('Accept'));
-        console.log('response code', response.getCode());
-        console.log('responsebody RAW', response.body);
+        console.log('responsebody', response.data);
+        console.log('response headers', response.headers);
+        console.log('responseheader Accept', response.headers['accept']);
+        console.log('response code', response.status);
+        console.log('responsebody RAW', response.data);
     })
-    .fail(function (response) {
-        console.log('response Error', response.getCode());
+    .catch(function (error) {
+        console.log('response Error', error.response ? error.response.status : error.message);
     })
     ;
 
@@ -515,43 +507,39 @@ function sleep(milliseconds) {
 }
 
 async function randOrgJackpot(){
-    await requestify.request(domain+'/generate_jackpotnumber', {
-      method: 'GET'
-  })
+    await axios.get(domain+'/generate_jackpotnumber')
     .then(async function(response) {
-        response = response.body;
+        response = response.data;
         console.log(response)
         return 'True'
     })
-    .fail(async function (response) {
-        console.log('responsebody', response.body);
-        console.log('response Error', response.getCode());
+    .catch(async function (error) {
+        console.log('responsebody', error.response ? error.response.data : error.message);
+        console.log('response Error', error.response ? error.response.status : error.message);
         return 'False'
 
     });
 }
 async function randOrg(game) {
- await requestify.request(domain+'/generate_number_'+game, {
-  method: 'GET'
-})
+ await axios.get(domain+'/generate_number_'+game)
  .then(async function(response) {
-    response = response.body;
-    console.log(response)
-    response = JSON.parse(response)
+    var data = response.data;
+    console.log(data)
+    if(typeof data === 'string') data = JSON.parse(data)
     if(game == 'x30'){
-        rand_keyX30 = response.number
-        rand_randomX30 = response.random
-        rand_signatureX30 = response.signature
+        rand_keyX30 = data.number
+        rand_randomX30 = data.random
+        rand_signatureX30 = data.signature
     }else{
-        rand_keyX100 = response.number
-        rand_randomX100 = response.random
-        rand_signatureX100 = response.signature
+        rand_keyX100 = data.number
+        rand_randomX100 = data.random
+        rand_signatureX100 = data.signature
     }
-    return 'True'       
+    return 'True'
 })
- .fail(async function (response) {
-    console.log('responsebody', response.body);
-    console.log('response Error', response.getCode());
+ .catch(async function (error) {
+    console.log('responsebody', error.response ? error.response.data : error.message);
+    console.log('response Error', error.response ? error.response.status : error.message);
     return 'False'
 });
 
@@ -559,32 +547,26 @@ async function randOrg(game) {
 }
 
 async function winUserX100(){
-  await requestify.request(domain+'/winx100', {
-      method: 'GET'
-  })
+  await axios.get(domain+'/winx100')
   .then(async function(response) {
-    response = response.body;
-    console.log(response)
+    console.log(response.data)
     return 'True'
 })
-  .fail(async function (response) {
-    console.log('response Error', response.getCode());
+  .catch(async function (error) {
+    console.log('response Error', error.response ? error.response.status : error.message);
     return 'False';
 
-});  
+});
 }
 
 async function winUserWheel(){
-    await requestify.request(domain+'/winwheel', {
-      method: 'GET'
-  })
+    await axios.get(domain+'/winwheel')
     .then(async function(response) {
-        response = response.body;
-        console.log(response)
+        console.log(response.data)
         return 'True'
     })
-    .fail(async function (response) {
-        console.log('response Error', response.getCode());
+    .catch(async function (error) {
+        console.log('response Error', error.response ? error.response.status : error.message);
         return 'False';
 
     });
@@ -1345,16 +1327,13 @@ async function cashHant(){
 }
 
 async function cashHuntFinish(){
-    await requestify.request(domain+'/cashhuntfinish', {
-      method: 'GET'
-  })
+    await axios.get(domain+'/cashhuntfinish')
     .then(async function(response) {
-        response = response.body;
-        console.log(response)
+        console.log(response.data)
         return 'True'
     })
-    .fail(async function (response) {
-        console.log('response Error', response.getCode());
+    .catch(async function (error) {
+        console.log('response Error', error.response ? error.response.status : error.message);
         return 'False';
 
     });
@@ -1728,16 +1707,13 @@ async function startKeno(){
 
 
 async function winUserKeno(){
-    await requestify.request(domain+'/winkeno', {
-      method: 'GET'
-  })
+    await axios.get(domain+'/winkeno')
     .then(async function(response) {
-        response = response.body;
-        console.log(response)
+        console.log(response.data)
         return 'True'
     })
-    .fail(async function (response) {
-        console.log('response Error', response.getCode());
+    .catch(async function (error) {
+        console.log('response Error', error.response ? error.response.status : error.message);
         return "False";
 
     });
@@ -2163,16 +2139,13 @@ async function crashPublish(gameId, crash_userWin, crash_userId, crash_userCoeff
 async function winUserCrash() {
 
 
-    await requestify.request(domain + '/wincrash', {
-        method: 'GET'
-    })
+    await axios.get(domain + '/wincrash')
     .then(async function(response) {
-        response = response.body;
-        console.log(response)
+        console.log(response.data)
         return 'True'
     })
-    .fail(async function(response) {
-        console.log('response Error', response.getCode());
+    .catch(async function(error) {
+        console.log('response Error', error.response ? error.response.status : error.message);
         return "False";
 
     });
@@ -2381,9 +2354,9 @@ async function chatPromo(){
 
 
 async function promoPublish(time){
-    requestify.request(domain+'/chat/promo/publish', {
-        method: 'POST'
-    }).then((e) => console.log(e))
+    axios.post(domain+'/chat/promo/publish')
+    .then((e) => console.log(e.data))
+    .catch((e) => console.log('promoPublish error', e.message))
 }
 
 
@@ -2409,11 +2382,12 @@ function startPromoTimer() {
 }
 
 function sendPromo() {
-	requestify.post(domain+'/chat/promo/publish')
+	axios.post(domain+'/chat/promo/publish')
 	.then(function(res) {
 
-	}, function(res) {
-		log.error('[CHAT] Ошибка при генерации промокода!');
+	})
+	.catch(function(error) {
+		console.error('[CHAT] Ошибка при генерации промокода!');
 		setTimeout(sendPromo, 1000);
 	});
 }
